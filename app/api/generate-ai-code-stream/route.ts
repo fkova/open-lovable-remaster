@@ -44,6 +44,11 @@ const openai = createOpenAI({
   baseURL: isUsingAIGateway ? aiGatewayBaseURL : process.env.OPENAI_BASE_URL,
 });
 
+const lmstudio = createOpenAI({
+  apiKey: process.env.LM_STUDIO_API_KEY || 'lm-studio',
+  baseURL: process.env.LM_STUDIO_BASE_URL || 'http://localhost:1234/v1',
+});
+
 // Helper function to analyze user preferences from conversation history
 function analyzeUserPreferences(messages: ConversationMessage[]): {
   commonPatterns: string[];
@@ -1217,14 +1222,18 @@ MORPH FAST APPLY MODE (EDIT-ONLY):
         const isGoogle = model.startsWith('google/');
         const isOpenAI = model.startsWith('openai/');
         const isKimiGroq = model === 'moonshotai/kimi-k2-instruct-0905';
-        const modelProvider = isAnthropic ? anthropic : 
+        const isLocal = model.startsWith('local/');
+
+        const modelProvider = isLocal ? lmstudio : isAnthropic ? anthropic : 
                               (isOpenAI ? openai : 
                               (isGoogle ? googleGenerativeAI : 
                               (isKimiGroq ? groq : groq)));
         
         // Fix model name transformation for different providers
         let actualModel: string;
-        if (isAnthropic) {
+        if (isLocal) {
+          actualModel = model.replace('local/', '');
+        } else if (isAnthropic) {
           actualModel = model.replace('anthropic/', '');
         } else if (isOpenAI) {
           actualModel = model.replace('openai/', '');
@@ -1317,7 +1326,7 @@ It's better to have 3 complete files than 10 incomplete files.`
         }
         
         // Add reasoning effort for GPT-5 models
-        if (isOpenAI) {
+        if (isOpenAI && !isLocal) {
           streamOptions.experimental_providerMetadata = {
             openai: {
               reasoningEffort: 'high'

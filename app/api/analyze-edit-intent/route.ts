@@ -26,6 +26,11 @@ const openai = createOpenAI({
   baseURL: isUsingAIGateway ? aiGatewayBaseURL : process.env.OPENAI_BASE_URL,
 });
 
+const lmstudio = createOpenAI({
+  apiKey: process.env.LM_STUDIO_API_KEY || 'lm-studio',
+  baseURL: process.env.LM_STUDIO_BASE_URL || 'http://localhost:1234/v1',
+});
+
 const googleGenerativeAI = createGoogleGenerativeAI({
   apiKey: process.env.AI_GATEWAY_API_KEY ?? process.env.GEMINI_API_KEY,
   baseURL: isUsingAIGateway ? aiGatewayBaseURL : undefined,
@@ -105,7 +110,9 @@ export async function POST(request: NextRequest) {
     
     // Select the appropriate AI model based on the request
     let aiModel;
-    if (model.startsWith('anthropic/')) {
+    if (model.startsWith('local/')) {
+      aiModel = lmstudio(model.replace('local/', ''));
+    } else if (model.startsWith('anthropic/')) {
       aiModel = anthropic(model.replace('anthropic/', ''));
     } else if (model.startsWith('openai/')) {
       if (model.includes('gpt-oss')) {

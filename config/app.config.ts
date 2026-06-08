@@ -50,23 +50,31 @@ export const appConfig = {
   
   // AI Model Configuration
   ai: {
-    // Default AI model
-    defaultModel: 'google/gemini-3-pro-preview',
+    // Default AI model - using gpt-5.4-mini (cheapest OpenAI model for coding)
+    defaultModel: 'openai/gpt-5.4-mini',
     
     // Available models
     availableModels: [
-      'openai/gpt-5',
+      'openai/gpt-5.4-mini',
+      'openai/gpt-5.4',
+      'openai/gpt-5.5',
       'moonshotai/kimi-k2-instruct-0905',
-      'anthropic/claude-sonnet-4-20250514',
-      'google/gemini-3-pro-preview'
+      'anthropic/claude-sonnet-4-6',
+      'local/qwen/qwen3-1.7b',
+      'local/qwen/qwen3-coder-30b',
+      'local/qwen/qwen3.5-9b'
     ],
     
     // Model display names
     modelDisplayNames: {
-      'openai/gpt-5': 'GPT-5',
+      'openai/gpt-5.4-mini': 'GPT-5.4 Mini (Cheapest)',
+      'openai/gpt-5.4': 'GPT-5.4',
+      'openai/gpt-5.5': 'GPT-5.5 (Most Capable)',
       'moonshotai/kimi-k2-instruct-0905': 'Kimi K2 (Groq)',
-      'anthropic/claude-sonnet-4-20250514': 'Sonnet 4',
-      'google/gemini-3-pro-preview': 'Gemini 3 Pro (Preview)'
+      'anthropic/claude-sonnet-4-6': 'Sonnet 4.6',
+      'local/qwen/qwen3-1.7b': 'LM Qwen 3 1.7B',
+      'local/qwen/qwen3-coder-30b': 'LM Qwen 3 Coder 30B',
+      'local/qwen/qwen3.5-9b': 'LM-PC Qwen 3.5 9B'
     } as Record<string, string>,
     
     // Model API configuration
@@ -74,6 +82,24 @@ export const appConfig = {
       'moonshotai/kimi-k2-instruct-0905': {
         provider: 'groq',
         model: 'moonshotai/kimi-k2-instruct-0905'
+      },
+      'local/qwen/qwen3-1.7b': {
+        provider: 'openai',
+        baseURL: process.env.LM_STUDIO_BASE_URL || 'http://localhost:1234/v1',
+        apiKey: process.env.LM_STUDIO_API_KEY || 'lm-studio',
+        model: 'qwen/qwen3-1.7b'
+      },
+      'local/qwen/qwen3-coder-30b': {
+        provider: 'openai',
+        baseURL: process.env.LM_STUDIO_BASE_URL || 'http://localhost:1234/v1',
+        apiKey: process.env.LM_STUDIO_API_KEY || 'lm-studio',
+        model: 'qwen/qwen3-coder-30b'
+      },
+      'local/qwen/qwen3.5-9b': {
+        provider: 'openai',
+        baseURL: process.env.LM_STUDIO_BASE_URL || 'http://localhost:1234/v1',
+        apiKey: process.env.LM_STUDIO_API_KEY || 'lm-studio',
+        model: 'qwen/qwen3.5-9b'
       }
     },
     
@@ -96,7 +122,7 @@ export const appConfig = {
     packageInstallRefreshDelay: 5000,
     
     // Enable/disable automatic truncation recovery
-    enableTruncationRecovery: false, // Disabled - too many false positives
+    enableTruncationRecovery: false, // Disabled - too many false positives , should be false for local models
     
     // Maximum number of truncation recovery attempts per file
     maxTruncationRecoveryAttempts: 1,
